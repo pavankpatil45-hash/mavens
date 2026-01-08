@@ -1,0 +1,43 @@
+pipeline
+{
+    agent any
+    stages
+    {
+        stage('continuousDownload')
+        {
+            steps
+            {
+                git 'https://github.com/IntelliqDevops/maven13.git'
+            }
+        }
+        stage('continuousBuild')
+        {
+            steps
+            {
+                sh 'mvn package'
+            }
+        }
+        stage('continuousDeployment')
+        {
+            steps
+            {
+                deploy adapters: [tomcat9(alternativeDeploymentContext: '', credentialsId: 'new-cres', path: '', url: 'http://35.91.167.33:8080')], contextPath: 'testapp', war: '**/*.war'
+            }
+        }
+        stage('continuoustesting')
+        {
+            steps
+            {
+                git 'https://github.com/IntelliqDevops/FunctionalTesting.git'
+                sh 'java -jar /var/lib/jenkins/workspace/declarative1/testing.jar'
+            }
+        }
+        stage ('continuousDelivery')
+        {
+            steps
+            {
+                deploy adapters: [tomcat9(alternativeDeploymentContext: '', credentialsId: 'new-cres', path: '', url: 'http://44.244.253.44:8080')], contextPath: 'prodapp', war: '**/*.war'
+            }
+        }     
+    }
+}
